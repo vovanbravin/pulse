@@ -1,0 +1,13 @@
+<div class="input-group">
+    <span class="input-group-text bg-body text-body-secondary"><i class="fa-solid fa-magnifying-glass"></i></span>
+    <input type="input"
+           name="q"
+           value="{{ request.GET.q }}"
+           class="form-control"
+           placeholder="{{ placeholder|default:"" }}"
+           hx-get="{% url path|default:"" %}"
+           hx-trigger="input changed delay:300ms"
+           hx-target="{{ target|default:"#" }}"
+           hx-select="{{ select|default:"#" }}"
+           hx-swap="outerHTML">
+</div>

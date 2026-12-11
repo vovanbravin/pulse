@@ -1,0 +1,24 @@
+{% extends "base_monitoring.html" %}
+{% block title %}Обзор{% endblock title %}
+{% block content %}
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="fs-1 fw-bold">Обзор</h1>
+            <a href="{% url "monitoring:services:create" %}"
+               class="btn btn-primary fw-bold">
+                <i class="fa-solid fa-plus me-2"></i>Добавить сайт</a>
+        </div>
+        <div hx-get="{% url "monitoring:services:status" %}"
+             hx-trigger="load, every 60s"
+             hx-target="this"
+             hx-swap="innerHTML">{% include "components/status_sites.html" %}</div>
+        <div hx-get="{% url "monitoring:incidents:latest" %}"
+             hx-trigger="load, every 60s"
+             hx-target="this"
+             hx-swap="innerHTML">{% include "components/latest_incidents.html" %}</div>
+        <div hx-get="{% url "monitoring:services:latest_events" %}"
+             hx-trigger="load"
+             hx-target="this"
+             hx-swap="innerHTML">{% include "components/latest_events.html" %}</div>
+    </div>
+{% endblock content %}

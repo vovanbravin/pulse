@@ -1,0 +1,87 @@
+<div class="card mb-4">
+    <div class="card-body px-2 px-sm-3">
+        <div class="row g-3 text-center">
+            <div class="col-12 col-sm-4">
+                <div class="d-flex align-items-center gap-2 justify-content-center">
+                    {% if service.is_enabled %}
+                        {% if not last_check %}
+                            <span class="fw-bold fs-5">Ожидает проверки</span>
+                        {% elif last_check.http_status >= 200 and last_check.http_status < 300 %}
+                            <div class="status-success-circle flex-shrink-0"></div>
+                            <span class="fw-bold fs-5">Доступен</span>
+                        {% else %}
+                            <div class="status-fail-circle flex-shrink-0"></div>
+                            <span class="fw-bold fs-5">Недоступен</span>
+                        {% endif %}
+                    {% else %}
+                        <span class="fw-bold fs-5">На паузе</span>
+                    {% endif %}
+                </div>
+                <p class="small text-body-secondary mb-0">Текущий статус</p>
+            </div>
+            <div class="col-12 col-sm-4">
+                <p class="fw-bold fs-5 mb-0">
+                    {% if service.is_enabled and last_check.latency_ms != None %}
+                        {{ last_check.latency_ms }} мс
+                    {% else %}
+                        —
+                    {% endif %}
+                </p>
+                <p class="small text-body-secondary mb-0">Последний ответ</p>
+            </div>
+            <div class="col-12 col-sm-4">
+                <p class="fw-bold fs-5 mb-0">{{ service.interval_seconds }} сек.</p>
+                <p class="small text-body-secondary mb-0">Интервал проверки</p>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="card mb-3">
+    <div class="card-body">
+        <h3 class="fs-5 fw-semibold mb-3">Последние проверки</h3>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col" class="bg-transparent text-body-secondary fw-semibold">Время</th>
+                        <th scope="col" class="bg-transparent text-body-secondary fw-semibold">HTTP-код</th>
+                        <th scope="col"
+                            class="bg-transparent text-body-secondary fw-semibold text-end">Время ответа</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for check in checks %}
+                        <tr>
+                            <td class="bg-transparent font-monospace text-body-secondary text-nowrap">
+                                {{ check.checked_at|date:"H:i:s" }}
+                            </td>
+                            <td class="bg-transparent">
+                                {% if check.http_status %}
+                                    <span class="{% if check.http_status >= 200 and check.http_status < 300 %}text-primary{% else %}text-danger{% endif %}">
+                                        {{ check.http_status }}
+                                    </span>
+                                {% elif check.error %}
+                                    <span class="text-danger">{{ check.error }}</span>
+                                {% else %}
+                                    <span class="text-body-secondary">Ожидает</span>
+                                {% endif %}
+                            </td>
+                            <td class="bg-transparent text-end text-body-secondary text-nowrap">
+                                {% if check.latency_ms != None %}
+                                    {{ check.latency_ms }} мс
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="3"
+                                class="bg-transparent text-center text-body-secondary py-4">Проверок пока нет.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

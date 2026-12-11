@@ -1,0 +1,47 @@
+{% extends "base_monitoring.html" %}
+
+{% block title %}Новый сервис{% endblock title %}
+
+{% block content %}
+    <div class="conrainer">
+        <div class="col-lg-7 p-3">
+            <a href="{% url "monitoring:services:list" %}" class="nav-link fs-5 text-body-secondary mb-4"><i class="fa-solid fa-arrow-left me-2"></i>К списку сайтов</a>
+
+            <h1 class="fs-1 fw-bold">Добавить сервис</h1>
+
+            <p class="text-body-secondary fs-4 mb-3">Укажите адрес сайт или API для проверки доступности.</p>
+
+            <div class="card p-2">
+                <div class="card-body">
+                    <form action="{% url "monitoring:services:create" %}" method="post">
+                        {% csrf_token %}
+
+                        {% with field=form.title type="text" placeholder="Например, Основной сайт" label="Название" %}
+                            {% include "components/form_input.html" with field=field type=type label=label placeholder=placeholder %}
+                        {% endwith %}
+
+                        {% with field=form.url type="url" placeholder="https://example.com" label="URL" %}
+                            {% include "components/form_input.html" with field=field type=type label=label placeholder=placeholder %}
+                        {% endwith %}
+
+                        {% with field=form.interval_seconds type="number" placeholder="60" label="Интервал проверки" value=request.user.settings.default_interval %}
+                            {% include "components/interval_input.html" with field=field type=type label=label placeholder=placeholder %}
+                        {% endwith %}
+
+                        {% with field=form.timeout_seconds type="number" placeholder="10" label="Таймаут запроса" value=request.user.settings.default_timeout %}
+                            {% include "components/interval_input.html" with field=field type=type label=label placeholder=placeholder %}
+                        {% endwith %}
+
+                        <hr class="mb-3">
+
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-primary fw-semibold" type="submit">Добавить сервис</button>
+                            <a href="{% url "monitoring:services:list" %}" class="btn btn-outline-secondary text-light">Отмена</a>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock content %}

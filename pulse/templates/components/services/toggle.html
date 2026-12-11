@@ -1,0 +1,17 @@
+<form action="{% url "monitoring:services:set_enabled" service.pk %}"
+      method="post"
+      hx-post="{% url "monitoring:services:set_enabled" service.pk %}"
+      hx-target="this"
+      hx-swap="outerHTML">
+    {% csrf_token %}
+    <input type="hidden"
+           name="is_enabled"
+           value="{% if service.is_enabled %}false{% else %}true{% endif %}">
+    <button class="btn btn-outline-light" type="submit" hx-disabled-elt="this">
+        {% if service.is_enabled %}
+            <i class="fa-solid fa-pause me-2"></i>Приостановить
+        {% else %}
+            <i class="fa-solid fa-play me-2"></i>Возобновить
+        {% endif %}
+    </button>
+</form>

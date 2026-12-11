@@ -1,0 +1,34 @@
+<div class="card p-2 mb-3">
+    <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <h3 class="mb-0">Последнии сбои</h3>
+            <a href="#" class="text-decoration-none">
+                Все инциденты<i class="fa-solid fa-arrow-right-long ms-2" aria-hidden="true"></i>
+            </a>
+        </div>
+        <ul class="list-group list-group-flush">
+            {% for incident in incidents %}
+                <li class="list-group-item bg-transparent">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="d-flex gap-3 align-items-center">
+                            {% if incident.resolved_at is None %}
+                                <div class="status-fail-circle mb-0 flex-shrink-0 mb-0"></div>
+                            {% else %}
+                                <div class="status-success-circle mb-0 flex-shrink-0 mb-0"></div>
+                            {% endif %}
+                            <div class="mb-0">
+                                <h5 class="mb-0">{{ incident.service.title }}</h5>
+                                <p class="mb-0">{{ incident.started_at }}</p>
+                            </div>
+                        </div>
+                        {% if incident.resolved_at is None %}
+                            <span class="badge bg-danger">Продолжается</span>
+                        {% else %}
+                            <span class="badge bg-success">Восстановлен</span>
+                        {% endif %}
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>

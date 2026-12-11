@@ -1,0 +1,297 @@
+{% extends "base.html" %}
+
+{% block title %}Главная{% endblock title %}
+
+{% block main %}
+    <section>
+        <div class="container py-5">
+            <div class="row align-items-center">
+                <div class="col p-5">
+                    <h1 class="fw-bold fs-1 mb-3">Знайте, когда сайт недоступен</h1>
+
+                    <p class="fs-4 text-body-secondary">Pulse проверяет сайты и API, отслеживает время ответа и сообщает о сбоях.</p>
+
+                    <a class="btn btn-primary fs-4 fw-bold p-2">Начать мониторинг</a>
+                </div>
+
+                <div class="col p-5">
+                    <div class="card p-2 rounded-4">
+                        <div class="card-body">
+                            <h3 class="card-title">Пример мониторинга</h3>
+
+                            <hr class="mb-3">
+
+                        
+                            <div class="d-flex justify-content-between align-items-center gap-2">
+                                <p class="mb-0">Доступность за 30 дней</p>
+                                <p class="mb-0 fw-semibold fs-4">99,98%</p>
+                            </div>
+
+                            {% with days="uuuuuuuuuuuuuuuuuuuuuuuuduuuuu" %}
+                                <div class="uptime-bar" role="img" aria-label="За последние 30 дней сбой зафиксирован в один день">
+                                    {% for day in days %}
+                                        <span class="uptime-bar__day{% if day == 'd' %} uptime-bar__day--incident{% endif %}"></span>
+                                    {% endfor %}
+                                </div>
+                            {% endwith %}
+
+                            <hr class="mb-3">
+
+                            <div class="d-flex justify-content-between align-items-center gap-2">
+                                <div class="d-flex gap-3 align-items-center">
+                                    <div class="status-success-circle mb-0 flex-shrink-0"></div>
+                                    <h4 class="mb-0">Основной сайт</h4>
+                                </div>
+                                <p class="fs-5 status-success-text mb-0">Доступен</p>
+                            </div>
+
+                            <hr class="mb-3">
+
+                            <div class="d-flex justify-content-between align-items-center gap-2">
+                                <div class="d-flex gap-3 align-items-center">
+                                    <div class="status-success-circle mb-0 flex-shrink-0"></div>
+                                    <h4 class="mb-0">API</h4>
+                                </div>
+                                <p class="fs-5 status-success-text mb-0">Доступен</p>
+                            </div>
+
+                            <hr class="mb-3">
+
+                            <div class="d-flex justify-content-between align-items-center gap-2">
+                                <div class="d-flex gap-3 align-items-center">
+                                    <div class="status-fail-circle mb-0 flex-shrink-0"></div>
+                                    <h4 class="mb-0">Личный кабинет</h4>
+                                </div>
+                                <p class="fs-5 status-fail-text mb-0">Недоступен</p>
+                            </div>
+                            
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <hr class="mb-5 mx-4 border-2">
+
+    <section>
+        <div class="container py-5">
+            <h1 class="fw-bold fs-1 mb-5 px-5">Как начать мониторинг</h1>
+
+            <ol class="list-unstiled">
+                <li class="d-flex align-items-start gap-5 border-bottom py-3">
+
+                    <span class="text-primary fw-bold fs-1 flex-shrink-0">1</span>
+                    
+                    <div>
+                        <h3 class="fw-semibold fs-2 mb-1">Добавьте сайт</h3>
+                        <p class="fs-4 text-body-secondary mb-0">Укажите адрес сайта или API.</p>
+                    </div>
+                </li>
+
+                <li class="d-flex align-items-start gap-5 border-bottom py-3">
+
+                    <span class="text-primary fw-bold fs-1 flex-shrink-0">2</span>
+                    
+                    <div>
+                        <h3 class="fw-semibold fs-2 mb-1">Выберете интервал</h3>
+                        <p class="fs-4 text-body-secondary mb-0">Задайте частоту проверок.</p>
+                    </div>
+                </li>
+
+                <li class="d-flex align-items-start gap-5 py-3">
+
+                    <span class="text-primary fw-bold fs-1 flex-shrink-0">3</span>
+                    
+                    <div>
+                        <h3 class="fw-semibold fs-2 mb-1">Посмотрите результат</h3>
+                        <p class="fs-4 text-body-secondary mb-0">Статус появится после первой проверки.</p>
+                    </div>
+                </li>
+            </ol>
+        </div>
+    </section>
+
+    <hr class="mb-5 mx-4 border-2">
+
+    <section>
+        <div class="container py-5">
+            <div class="row align-items-center">
+                <div class="col-lg-7 p-5">
+                    <h1 class="fs-1 mb-4">Что происходит при сбое</h1>
+                    <p class="fs-4 text-body-secondary">Pulse перепроверяет сайт и сообщает, если сбой подтвердился. Когда сайт снова доступен, это появится в журнале.</p>
+                </div>
+
+                <div class="col-lg-5 p-5">
+                    <div class="card p-2 rounded-4">
+                        <div class="card-body">
+                            <h4 class="card-title fw-normal text-body-secondary mb-3">Пример журнала событий</h4>
+
+                            <div class="d-flex gap-4 mb-0 align-items-center">
+                                <time datetime="14:32" class="font-monospace text-body-secondary mb-0">14:32</time>
+                                <p class="fs-5 mb-0">Первая ошибка</p>
+                            </div>
+
+                            <hr class="mb-3">
+
+                            <div class="d-flex gap-4 mb-0 align-items-center">
+                                <time datetime="14:34" class="font-monospace text-body-secondary mb-0">14:34</time>
+                                <p class="fs-5 mb-0 status-fail-text">Сбой подтверждён</p>
+                            </div>
+
+                            <hr class="mb-3">
+
+                            <div class="d-flex gap-4 mb-0 align-items-center">
+                                <time datetime="14:41" class="font-monospace text-body-secondary mb-0">14:41</time>
+                                <p class="fs-5 mb-0 status-success-text">Сайт снова доступен</p>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <hr class="mb-5 mx-4 border-2">
+
+    <section>
+        <div class="container py-5">
+            <div class="row align-items-center">
+
+                <div class="col-lg-7 p-5">
+                    <div class="card p-2">
+                        <div class="card-body">
+                            <h3 class="fs-4 text-body-secondary mb-1">Время ответа</h3>
+                            <p class="fs-3 fw-semibold mb-3">124 мс</p>
+
+                            <div class="ping-chart">
+                                <canvas id="ping-chart" role="img"></canvas>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-5 p-5">
+                    <h1 class="fs-1 fw-bold mb-5">Что видно в истории проверок</h1>
+
+                    <p class="fs-3">Доступность за период</p>
+
+                    <hr class="mb-3">
+
+                    <p class="fs-3">Время ответа</p>
+
+                    <hr class="mb-3">
+
+                    <p class="fs-3">Когда начался и закончился сбой</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <hr class="mb-5 mx-4 border-2">
+
+    <section>
+        <div class="container py-5">
+            <div class="row align-items-center">
+                <div class="col-lg-4 px-5">
+                    <h1 class="fs-1">Частые вопросы</h1>
+                </div>
+
+                <div class="col-lg-8 p-5">
+                    <div class="accordion" id="faq">
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingOne">
+                        <button class="accordion-button collapsed fs-3" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="false" aria-controls="collapseOne">
+                            Можно ли проверять API?
+                        </button>
+                        </h2>
+                        <div id="collapseOne" class="accordion-collapse collapse" aria-labelledby="headingOne" data-bs-parent="#faq">
+                        <div class="accordion-body fs-4">
+                            Да. Добавьте адрес эндпоинта, например
+                            <code>https://example.com/health</code>.
+                            Pulse будет проверять его доступность и измерять время ответа.
+                        </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingTwo">
+                        <button class="accordion-button collapsed fs-3" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                            Что нужно, чтобы начать?
+                        </button>
+                        </h2>
+                        <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#faq">
+                        <div class="accordion-body fs-4">
+                            Создайте аккаунт, добавьте адрес сайта или API и выберите интервал проверки. После первого замера в кабинете появятся статус и время ответа.
+                        </div>
+                        </div>
+                    </div>
+    
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <hr class="mb-5 mx-4 border-2">
+
+    <section>
+        <div class="container text-center py-5">
+            <h1 class="fs-1 fw-bold mb-5">Добавьте первый сайт</h1>
+            <a href="#" class="btn btn-primary fw-bold fs-2">Начать мониторинг</a>
+        </div>
+    </section>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+
+    <script>
+
+        const canvas = document.getElementById('ping-chart')
+        const accent = getComputedStyle(canvas).getPropertyValue("--bs-primary").trim();
+        
+        new Chart(canvas, {
+            type: 'line',
+            data: {
+                labels: [
+                "14:00", "14:05", "14:10", "14:15", "14:20", "14:25",
+                "14:30", "14:35", "14:40", "14:45", "14:50", "14:55", "15:00"
+                ],
+                datasets: [{
+                    label: "Время ответа",
+                    data: [122, 128, 119, 125, 121, 130, 123, 340, 127, 126, 121, 129, 124],
+                    borderColor: accent,
+                    borderWidth: 2,
+                    pointRadius: 0,
+                    pointHoverRadius: 4,
+                    tension: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: "index", intersect: false },
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: "#b7b7b7", maxTicksLimit: 5 }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        suggestedMax: 400,
+                        grid: { color: "#383838" },
+                        ticks: {
+                            color: "#b7b7b7",
+                            callback: value => `${value} мс`
+                        }
+                    }
+                }
+            }
+        })
+
+    </script>
+
+{% endblock main %}

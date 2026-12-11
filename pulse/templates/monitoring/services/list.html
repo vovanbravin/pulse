@@ -1,0 +1,21 @@
+{% extends "base_monitoring.html" %}
+
+{% block title %}Мои сервисы{% endblock title %}
+
+{% block content %}
+    <div class="container p-4">
+
+        <div class="d-flex flex-column flex-md-row justify-content-md-between align-items-md-center gap-3 mb-4">
+            <h1 class="fw-bold fs-1 mb-0">Подключенные сервисы</h1>
+            <a href="{% url "monitoring:services:create" %}" class="btn btn-primary fw-bold">
+                <i class="fa-solid fa-plus me-2"></i>Добавить сайт</a>
+        </div>
+
+        <div class="d-flex flex-column flex-md-row justify-content-md-between align-items-md-center gap-3 mb-4">
+            {% include "components/search_field.html" with placeholder="Поиск по названию или URL" path="monitoring:services:list" target="#services-list" select="#services-list" %}
+        </div>
+
+        {% include "components/services/card.html" %}
+        
+    </div>
+{% endblock content %}

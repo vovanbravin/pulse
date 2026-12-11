@@ -1,0 +1,100 @@
+$primary: #32d974;
+$body-bg: #080808;
+$body-color: #f5f5f5;
+$body-secondary-color: #b7b7b7;
+$border-color: #383838;
+
+$card-border-color: #505050;
+$card-bg: #121212;
+$input-bg: #0c0c0c;
+$input-border-color: #505050;
+$input-placeholder-color: #a3a3a3;
+
+$link-color: $primary;
+$link-hover-color: #63e79b;
+
+@import "bootstrap/scss/bootstrap";
+
+
+.icon-circle {
+  display: grid;
+  place-items: center;
+  width: 80px;
+  height: 80px;
+  margin-inline: auto;
+  border-radius: 50%;
+  background-color: #153322;
+  color: $primary;
+}
+
+.uptime-bar {
+  display: grid;
+  grid-template-columns: repeat(30, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 12px;
+}
+
+.uptime-bar__day {
+  height: 20px;
+  border-radius: 3px;
+  background-color: $primary;
+}
+
+.uptime-bar__day--incident {
+  background-color: #f87171;
+}
+
+.status-success-text {
+  color: #32d974;
+}
+
+.status-fail-text {
+  color: #f87171;
+}
+
+.status-success-circle {
+  background: rgb(50, 217, 116);
+  height: 20px;
+  width: 20px;
+  border-radius: 50%;
+}
+
+.status-fail-circle {
+  background: #f87171;
+  height: 20px;
+  width: 20px;
+  border-radius: 50%;
+}
+
+.ping-chart {
+  position: relative;
+  height: 350px;
+}
+
+.nav-pills .sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 8px;
+  color: $body-secondary-color;
+  font-size: 1rem;
+  font-weight: 500;
+
+  &:hover {
+    background-color: #1c1c1c;
+    color: $body-color;
+  }
+
+  &.active {
+    background-color: #153322;
+    color: $primary;
+    font-weight: 600;
+  }
+}
+
+@include media-breakpoint-up(md) {
+  .dashboard-nav {
+    min-height: calc(100dvh - 3rem);
+  }
+}

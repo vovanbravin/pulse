@@ -1,0 +1,56 @@
+<div class="card p-2">
+    <div class="card-body">
+        <h3 class="fs-4 text-body-secondary mb-1">Время ответа</h3>
+        <p class="fs-3 fw-semibold mb-3">124 мс</p>
+        <div class="ping-chart">
+            <canvas id="ping-chart" role="img"></canvas>
+        </div>
+    </div>
+</div>
+
+<script>
+
+        const canvas = document.getElementById('ping-chart')
+        const accent = getComputedStyle(canvas).getPropertyValue("--bs-primary").trim();
+        
+        new Chart(canvas, {
+            type: 'line',
+            data: {
+                labels: [
+                "14:00", "14:05", "14:10", "14:15", "14:20", "14:25",
+                "14:30", "14:35", "14:40", "14:45", "14:50", "14:55", "15:00"
+                ],
+                datasets: [{
+                    label: "Время ответа",
+                    data: [122, 128, 119, 125, 121, 130, 123, 340, 127, 126, 121, 129, 124],
+                    borderColor: accent,
+                    borderWidth: 2,
+                    pointRadius: 0,
+                    pointHoverRadius: 4,
+                    tension: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: "index", intersect: false },
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: "#b7b7b7", maxTicksLimit: 5 }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        suggestedMax: 400,
+                        grid: { color: "#383838" },
+                        ticks: {
+                            color: "#b7b7b7",
+                            callback: value => `${value} мс`
+                        }
+                    }
+                }
+            }
+        })
+
+</script>

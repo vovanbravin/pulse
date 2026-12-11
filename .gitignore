@@ -1,0 +1,48 @@
+# Environment and local files
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+.idea/
+
+# Python and Django
+__pycache__/
+*.py[cod]
+/pulse/venv/
+/pulse/.venv/
+/pulse/db.sqlite3
+/pulse/db.sqlite3-*
+/pulse/media/
+/pulse/staticfiles/
+/pulse/.pytest_cache/
+/pulse/.mypy_cache/
+/pulse/.ruff_cache/
+/pulse/.coverage
+/pulse/htmlcov/
+
+# Frontend dependencies and source maps
+node_modules/
+*.css.map
+/pulse/package-lock.json
+
+# Go build outputs
+/pulse-worker/bin/
+/pulse-worker/dist/
+/pulse-worker/tmp/
+/pulse-worker/pusle-checker
+/pulse-worker/pulse-checker
+/pulse-worker/pulse-worker
+/pulse-worker/main
+/pulse-scheduler/bin/
+/pulse-scheduler/dist/
+/pulse-scheduler/tmp/
+/pulse-scheduler/pulse-scheduler
+/pulse-scheduler/main
+*.exe
+*.test
+*.prof
+/pulse-worker/coverage.out
+/pulse-worker/coverage.html
+/pulse-scheduler/coverage.out
+/pulse-scheduler/coverage.html

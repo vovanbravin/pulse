@@ -1,0 +1,115 @@
+{% extends "base_monitoring.html" %}
+{% block title %}Инциденты{% endblock title %}
+{% block content %}
+    <div class="container">
+        <h1 class="fs-1 fw-bold mb-1">Инциденты</h1>
+        <p class="fs-3 text-body-secondary">История сбоев и восстановлений ваших сервисов.</p>
+        <div class="card mb-4">
+            <div class="card-body px-2 px-sm-3">
+                <div class="row g-0 text-center">
+                    <div class="col border-end px-1">
+                        <h2 class="fw-bold mb-0 status-fail-text">{{ active_count }}</h2>
+                        <p class="small text-body-secondary mb-0">Активные сбои</p>
+                    </div>
+                    <div class="col px-1">
+                        <h2 class="fw-bold mb-0">{{ day_count }}</h2>
+                        <p class="small text-body-secondary mb-0">Сбоев за 24 часа</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-lg-8">
+                <form hx-get="{% url "monitoring:incidents:list" %}"
+                      hx-trigger="input changed delay:300ms, change from:select"
+                      hx-target="#incident-list"
+                      hx-select="#incident-list"
+                      hx-swap="outerHTML">
+                    <div class="input-group">
+                        <span class="input-group-text bg-body text-body-secondary"><i class="fa-solid fa-magnifying-glass"></i></span>
+                        <input type="input"
+                               name="q"
+                               value="{{ request.GET.q }}"
+                               class="form-control"
+                               placeholder="Поиск по сервису">
+                    </div>
+                </div>
+                <div class="col-lg-2">
+                    <select class="form-select" name="status">
+                        <option value="" selected>Все состояния</option>
+                        <option value="active">Продолжается</option>
+                        <option value="stop">Восстановлен</option>
+                    </select>
+                </div>
+                <div class="col-lg-2">
+                    <select class="form-select" name="period">
+                        <option value="7" selected>За неделю</option>
+                        <option value="1">За день</option>
+                        <option value="30">За месяц</option>
+                    </select>
+                </div>
+            </form>
+        </div>
+        <div id="incident-list">
+            <div class="card mb-2 mt-3">
+                <div class="card-body">
+                    <div class="row d-none d-lg-flex border-bottom pb-2 fw-semibold">
+                        <div class="col-lg-4">Сервис</div>
+                        <div class="col-lg-3">Начало</div>
+                        <div class="col-lg-3">Причина</div>
+                        <div class="col-lg-2">Состояние</div>
+                    </div>
+                    {% for incident in incidents %}
+                        <div class="row g-3 align-items-center py-3 {% if not forloop.last %}border-bottom{% endif %}">
+                            <div class="col-12 col-lg-4">
+                                <p class="fw-semibold fs-5 mb-0">{{ incident.service.title }}</p>
+                                <p class="text-body-secondary text-break mb-0">{{ incident.service.url }}</p>
+                            </div>
+                            <div class="col-6 col-lg-3">
+                                <p class="small text-body-secondary d-lg-none mb-1">Начало</p>
+                                <p class="mb-0">{{ incident.started_at|date:"d.m H:i" }}</p>
+                            </div>
+                            <div class="col-6 col-lg-3">
+                                <p class="small text-body-secondary d-lg-none mb-1">Причина</p>
+                                <p class="text-break mb-0">{{ incident.reason|default:"—" }}</p>
+                            </div>
+                            <div class="col-12 col-lg-2">
+                                {% if incident.resolved_at %}
+                                    <span class="badge bg-success">Восстановлен</span>
+                                {% else %}
+                                    <span class="badge text-danger bg-danger-subtle">Активен</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% empty %}
+                        <p class="text-body-secondary text-center py-4 mb-0">Инцидентов пока нет.</p>
+                    {% endfor %}
+                    {% if is_paginated %}
+                        <hr>
+                        <nav aria-label="Page navigation example"
+                             class="text-align-center justify-content-center d-flex">
+                            <ul class="pagination">
+                                {% if page_obj.has_previous %}
+                                    <li class="page-item">
+                                        <a class="page-link"
+                                           href="?{% querystring page=page_obj.previous_page_number %}"><i class="fa-solid fa-chevron-left"></i></a>
+                                    </li>
+                                {% endif %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ page_obj.number }} из {{ paginator.num_pages }}</span>
+                                </li>
+                                {% if page_obj.has_next %}
+                                    <li class="page-item">
+                                        <a class="page-link"
+                                           href="?{% querystring page=page_obj.next_page_number %}"><i class="fa-solid fa-chevron-right"></i></a>
+                                    </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <p class="fs-5 text-body-secondary">Инцидент открывается при сбое и закрывается после восстановления.</p>
+    </div>
+{% endblock content %}

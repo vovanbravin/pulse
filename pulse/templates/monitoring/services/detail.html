@@ -1,0 +1,26 @@
+{% extends "base_monitoring.html" %}
+{% block title %}
+    {{ service.title }}
+{% endblock title %}
+{% block content %}
+    <div class="container">
+        <a href="{% url "monitoring:services:list" %}"
+           class="nav-link fs-5 text-body-secondary mb-4"><i class="fa-solid fa-arrow-left me-2"></i>Все сервисы</a>
+        <div class="d-flex flex-column flex-md-row justify-content-md-between align-items-md-center mb-3 gap-3">
+            <div class="d-flex flex-column gap-2">
+                <h1 class="fs-1 mb-0">{{ service.title }}</h1>
+                <a href="{{ service.url }}" class="fs-4 text-body-secondary mb-0">{{ service.url }}</a>
+            </div>
+            <div class="d-flex gap-2">
+                {% include "components/services/toggle.html" with service=service %}
+                <a href="{% url "monitoring:services:delete" service.pk %}"
+                   class="btn btn-danger me-2 text-decoration-none"><i class="fa-solid fa-trash"></i>Удалить</a>
+            </div>
+        </div>
+        <div id="service-summary"
+             hx-get="{% url 'monitoring:services:live' service.pk %}"
+             hx-trigger="load, every {{ service.interval_seconds }}s [!document.hidden]"
+             hx-swap="innerHTML">{% include "components/services/livedata.html" %}</div>
+        {% include "components/services/graph.html" with interval=service.interval_seconds %}
+    </div>
+{% endblock content %}

@@ -1,0 +1,26 @@
+{% load static %}
+
+<header>
+    <nav class="navbar">
+        <div class="container">
+            <a class="navbar-brand" href="{% url "pages:home" %}">
+                <img src="{% static 'img/logo.svg' %}"
+                     alt="Pulse"
+                     width="140"
+                     height="40">
+            </a>
+
+            {% if not user.is_authenticated and request.resolver_match.namespace != "auth" %}
+                <div class="d-flex gap-2">
+                    <a class="btn fw-semibold" href="{% url "auth:login" %}">Войти</a>
+                    <a href="{% url "auth:signup" %}" class="btn btn-primary fw-semibold">Регистрация</a>
+                </div>
+            {% elif request.resolver_match.namespace != "auth" %}
+                <div class="d-flex">
+                    <a href="{% url "monitoring:overview" %}" class="btn btn-primary fw-bold">Личный кабинет</a>
+                </div>
+
+            {% endif %} 
+        </div>
+    </nav>
+</header>

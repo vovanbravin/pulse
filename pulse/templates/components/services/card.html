@@ -1,0 +1,59 @@
+<div class="card" id="services-list">
+    <div class="row g-0 d-none d-lg-flex px-3 py-2 border-bottom fw-bold">
+        <div class="col-lg-4">Сервис</div>
+        <div class="col-lg-3">Статус</div>
+        <div class="col-lg-2">Время ответа</div>
+        <div class="col-lg-3">Интервал</div>
+    </div>
+    <ul class="list-group list-group-flush mb-0">
+        {% for service in services %}
+            <a href="{% url "monitoring:services:detail" service.id %}"
+               class="text-decoration-none">
+                <li class="list-group-item bg-transparent px-3 py-3">
+                    <div class="row g-0 align-items-center">
+                        <div class="col-12 col-lg-4 mb-2 mb-lg-0 pe-lg-3">
+                            <div class="fw-semibold">{{ service.title }}</div>
+                            <div class="small text-body-secondary text-break">{{ service.url }}</div>
+                        </div>
+                        {% with last_check=service.latest_checks.0 %}
+                            <div class="col col-lg-3 small text-body-secondary pe-2">
+                                {% if service.is_enabled %}
+                                    {% if last_check %}
+                                        {% if last_check.http_status >= 200 and last_check.http_status < 300 %}
+                                            Доступен
+                                        {% else %}
+                                            Недоступен
+                                        {% endif %}
+                                    {% else %}
+                                        Ожидает проверки
+                                    {% endif %}
+                                {% else %}
+                                    На паузе
+                                {% endif %}
+                            </div>
+                            <div class="d-none d-lg-block col-lg-2 small text-body-secondary">
+                                {% if service.is_enabled and last_check %}
+                                    {{ last_check.latency_ms }} мс.
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </div>
+                        {% endwith %}
+                        <div class="col-auto col-lg-3 small text-body-secondary">
+                            <span class="d-lg-none">Интервал:</span>
+                            {{ service.interval_seconds }} сек.
+                        </div>
+                    </div>
+                </li>
+            </a>
+        {% empty %}
+            <li class="list-group-item bg-transparent px-3 py-4 text-body-secondary">
+                {% if request.GET.q %}
+                    По вашему запросу ничего не найдено.
+                {% else %}
+                    Пока нет подключённых сервисов.
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+</div>

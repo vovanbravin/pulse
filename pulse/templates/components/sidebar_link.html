@@ -1,0 +1,8 @@
+{% with current_route=request.resolver_match.view_name %}
+    <a href="{% url path %}"
+       class="nav-link sidebar-link{% if current_route == path %} active{% endif %}"
+       {% if current_route == path %}aria-current="page"{% endif %}>
+        <i class="{{ icon }} fa-fw" aria-hidden="true"></i>
+        <span>{{ text }}</span>
+    </a>
+{% endwith %}

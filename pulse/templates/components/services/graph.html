@@ -1,0 +1,86 @@
+<div id="ping-panel"
+     hx-get="{% url 'monitoring:services:pings' service.id %}"
+     hx-trigger="load, every {{ interval }}s [!document.hidden], change from:#ping-interval"
+     hx-swap="none"
+     hx-include="#ping-interval">
+    <div class="card p-2">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center">
+                <h3 class="fs-4 mb-3">Время ответа</h3>
+                <select name="interval" id="ping-interval" class="form-select w-auto">
+                    <option value="3" selected>3 часа</option>
+                    <option value="6">6 часов</option>
+                    <option value="12">12 часов</option>
+                    <option value="24">24 часа</option>
+                </select>
+            </div>
+            <div class="ping-chart">
+                <canvas id="ping-chart" role="img" aria-label="Время ответа сервиса"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<script>
+
+        const canvas = document.getElementById('ping-chart')
+        const accent = getComputedStyle(canvas).getPropertyValue("--bs-primary").trim();
+        
+        const chart = new Chart(canvas, {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [{
+                    label: "Время ответа",
+                    data: [],
+                    borderColor: accent,
+                    borderWidth: 2,
+                    pointRadius: 0,
+                    pointHoverRadius: 4,
+                    tension: 0,
+                    spanGaps: false,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: "index", intersect: false },
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: "#b7b7b7", maxTicksLimit: 5 }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        suggestedMax: 400,
+                        grid: { color: "#383838" },
+                        ticks: {
+                            color: "#b7b7b7",
+                            callback: value => `${value} мс`
+                        }
+                    }
+                }
+            }
+        })
+
+        const panel = document.getElementById("ping-panel");
+
+    panel.addEventListener("htmx:afterRequest", (event) => {
+        if (event.detail.elt !== panel || !event.detail.successful) {
+            return;
+        }
+
+        try {
+            const data = JSON.parse(event.detail.xhr.responseText);
+
+            chart.data.labels = data.labels;
+            chart.data.datasets[0].data = data.values;
+            console.log(data.values)
+            chart.update("none");
+        } catch (error) {
+            console.error("Не удалось обновить график:", error);
+        }
+});
+
+</script>

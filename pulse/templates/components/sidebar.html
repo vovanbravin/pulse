@@ -1,0 +1,38 @@
+{% load static %}
+<button class="btn btn-outline-light d-md-none"
+        type="button"
+        data-bs-toggle="offcanvas"
+        data-bs-target="#dashboard-menu"
+        aria-controls="dashboard-menu"
+        aria-label="Открыть меню кабинета">
+    <i class="fa-solid fa-bars" aria-hidden="true"></i>
+</button>
+<div class="offcanvas-md offcanvas-start"
+     id="dashboard-menu"
+     tabindex="-1"
+     aria-labelledby="dashboard-menu-title">
+    <div class="offcanvas-body d-flex flex-column">
+        <nav class="nav nav-pills flex-column gap-2 w-100 flex-grow-1 dashboard-nav"
+             aria-label="Разделы кабинета">
+            <img src="{% static 'img/logo.svg' %}"
+                 alt="Pulse"
+                 width="140"
+                 height="40"
+                 class="d-block mx-auto mb-3">
+            {% include "components/sidebar_link.html" with path="monitoring:overview" icon="fa-solid fa-table-cells-large" text="Обзор" %}
+            {% include "components/sidebar_link.html" with path="monitoring:services:list" icon="fa-solid fa-display" text="Сайты" %}
+            {% include "components/sidebar_link.html" with path="monitoring:incidents:list" icon="fa-solid fa-triangle-exclamation" text="Инциденты" %}
+            {% include "components/sidebar_link.html" with path="monitoring:settings:index" icon="fa-solid fa-gear" text="Настройки" %}
+            <div class="mt-auto pt-3">
+                <hr class="mt-0 mb-3">
+                <form method="post" action="{% url 'auth:logout' %}">
+                    {% csrf_token %}
+                    <button class="nav-link sidebar-link w-100" type="submit">
+                        <i class="fa-solid fa-right-from-bracket fa-fw" aria-hidden="true"></i>
+                        <span>Выйти</span>
+                    </button>
+                </form>
+            </div>
+        </nav>
+    </div>
+</div>
