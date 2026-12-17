@@ -7,158 +7,113 @@ import (
 	"log"
 	"pulse-scheduler/internal/config"
 	"pulse-scheduler/internal/repository"
+	"pulse-scheduler/models"
 	"strconv"
 	"time"
-	"uuid"
-
-	"github.com/segmentio/kafka-go"
 )
 
 type Scheduler struct {
-	repo repository.RepositoryInterface
-	kafkaReader *kafka.Reader
-	kafkaWriter *kafka.Writer
-	conf *config.Config
+	repo          repository.RepositoryInterface
+	readerResults BrokerReaderInterface
+	writerTasks   BrokerWriterInterface
+	conf          *config.Config
 }
 
 func NewScheduler(
 	repo repository.RepositoryInterface,
-	kafkaReader *kafka.Reader,
-	kafkaWriter *kafka.Writer,
+	readerResults BrokerReaderInterface,
+	writerTasks BrokerWriterInterface,
 	conf *config.Config,
 ) *Scheduler {
 	return &Scheduler{
-		repo: repo,
-		kafkaReader: kafkaReader,
-		kafkaWriter: kafkaWriter,
-		conf: conf,
+		repo:          repo,
+		readerResults: readerResults,
+		writerTasks:   writerTasks,
+		conf:          conf,
 	}
 }
 
-func (s *Scheduler) StartRead(ctx context.Context) {
+func (s *Scheduler) ProduceTasks(ctx context.Context) {
 
 	for {
 
-		dueChecks, err := s.repo.DueCheckFind(ctx)
+		if ctx.Err() != nil {
+			return
+		}
+
+		tasks, err := s.repo.DueCheck(ctx)
 		if err != nil {
-			log.Printf("Error to find due checks: %v", err)
-			continue	
-		}
-
-		for _, dueCheck := range dueChecks {
-
-			check := &repository.Check{
-				ID:          uuid.New(),
-				ServiceID:   dueCheck.ServiceId,
-				ScheduledAt: dueCheck.NextCheckAt,
-				CreatedAt:   time.Now(),
-			}
-
-			err := s.repo.CheckCreate(ctx, check)
-			if err != nil {
-				log.Printf("Error to create check: %v", err)
-				continue
-			}
-
-			task := &Task{
-				CheckId:   check.ID,
-				ServiceId: dueCheck.ServiceId,
-				URL:       dueCheck.URL,
-				TimeoutSeconds: dueCheck.TimeoutSeconds,
-			}
-
-			msgValue, err := json.Marshal(task)
-			if err != nil {
-				log.Printf("Error to marshal task: %v", err)
-			}
-
-			msg := kafka.Message{
-				Key:   []byte(strconv.Itoa(int(dueCheck.ServiceId))),
-				Value: msgValue,
-			}
-
-			err = s.kafkaWriter.WriteMessages(ctx, msg)
-			if err != nil {
-				log.Printf("Error to write message: %v", err)
-			}
-
-			serviceCheck := &repository.ServiceCheck{
-				ServiceId: dueCheck.ServiceId,
-				NextCheckAt: dueCheck.NextCheckAt.Add(time.Second * time.Duration(dueCheck.IntervalSeconds)),
-			}
-
-			err = s.repo.ServiceCheckUpdate(ctx, serviceCheck)
-			if err != nil {
-				log.Printf("Error to update service check: %v", err)
-			}
-
-		}
-	}
-}
-
-func (s *Scheduler) StartWrite(ctx context.Context) {
-
-	for {
-		msg, err := s.kafkaReader.FetchMessage(ctx)
-		if err != nil {
-			log.Printf("Error to fetch message: %v", err)
-		}
-
-		var result TaskResult
-
-		err = json.Unmarshal(msg.Value, &result)
-		if err != nil {
-			log.Printf("Error to unmarshal message: %v", err)
-			s.kafkaReader.CommitMessages(ctx, msg)
-		}
-
-		now := time.Now()
-
-		check := repository.Check{
-			ID: result.CheckId,
-			CheckedAt: &result.CheckedAt,
-			HTTPStatus: &result.Status,
-			LatencyMs: &result.LatencyMs,
-			Error: &result.Error,
-		}
-
-		err = s.repo.CheckUpdate(ctx, &check)
-		if err != nil {
-			log.Printf("Error to update check: %v", err)
 			continue
 		}
 
-		if result.Error == "" {
-			incident, err := s.repo.IncidentActiveFind(ctx, result.ServiceId)
-			
-			if err == nil {
-				incident.ResolvedAt = &now
-				err = s.repo.IncidentUpdate(ctx, incident)
-				if err != nil {
-					log.Printf("Error to update incident: %v", err)
-				}
-			}
-			
-		}
+		messages := make([]Message, 0, len(tasks))
 
-		if result.Error != "" {
-			incident, err := s.repo.IncidentActiveFind(ctx, result.ServiceId)
-			
-			if errors.Is(err, repository.ErrRecordNotFound) {
-				incident = &repository.Incident{
-					ServiceId: result.ServiceId,
-					StartedAt: now,
-					Reason: result.Error,
-				}
+		for _, task := range tasks {
 
-				err = s.repo.IncidentCreate(ctx, incident)
-				if err != nil {
-					log.Printf("Error to create incident: %v", err)
-				}
+			value, err := json.Marshal(task)
+			if err != nil {
+				continue
 			}
 
+			message := Message{
+				Key:   []byte(strconv.Itoa(int(task.ServiceId))),
+				Value: value,
+			}
+
+			messages = append(messages, message)
 		}
 
+		err = s.writerTasks.WriteMessages(ctx, messages)
+		if err != nil {
+			log.Printf("Error to write tasks: %v", err)
+		}
+		
+	}
+}
 
+func (s *Scheduler) ComsumeResults(ctx context.Context) {
+
+	for {
+
+		fetchCtx, cancel := context.WithTimeout(ctx, time.Duration(s.conf.Kafka.FetchBatchTimeoutMilliseconds) * time.Millisecond)
+		batch, err := s.readerResults.FetchBatch(fetchCtx, s.conf.Kafka.FetcthBatch)
+		cancel()
+
+		if ctx.Err() != nil {
+			return
+		}
+
+		if err != nil && !errors.Is(err, context.DeadlineExceeded) {
+			log.Printf("error fetching batch: %v", err)
+		}
+
+		if batch == nil || len(batch.Messages) == 0 {
+			continue
+		}
+
+		results := make([]models.TaskResult, 0, len(batch.Messages))
+
+		for _, msg := range batch.Messages {
+
+			var result models.TaskResult
+
+			err = json.Unmarshal(msg.Value, &result)
+			if err != nil {
+				log.Printf("Error to unmarshal message: %v", err)
+				continue
+			}
+
+			results = append(results, result)
+		}
+
+		err = s.repo.ApplyCheckResults(ctx, results)
+		if err != nil {
+			log.Printf("erro applying results: %v", err)
+		}
+
+		err = batch.Commit(context.Background())
+		if err != nil {
+			  log.Printf("error committing batch: %v", err)
+		}
 	}
 }

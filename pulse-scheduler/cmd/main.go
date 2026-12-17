@@ -8,49 +8,54 @@ import (
 	"pulse-scheduler/internal/service"
 	"sync"
 
-
-	"github.com/segmentio/kafka-go"
 )
-
-
 
 func main() {
 
 	conf, err := config.Load()
 	if err != nil {
-		log.Fatalf("Error to load config: %v", err)
+		log.Fatalf("error to load config: %v", err)
 	}
 
 	var wg sync.WaitGroup
 
-	kafkaWriter := kafka.NewWriter(kafka.WriterConfig{
-		Brokers: []string{conf.Broker},
-		Topic:   conf.TopicWriter,
-	})
-
-	kafkaReader := kafka.NewReader(kafka.ReaderConfig{
-		Brokers: []string{conf.Broker},
-		Topic:   conf.TopicReader,
-		GroupID: conf.GroupID,
-	})
 
 	repos, err := repository.NewRepository(&conf.Db)
 	if err != nil {
-		log.Fatalf("Error to create repository: %v", err)
+		log.Fatalf("error to create repository: %v", err)
 	}
 
-	scheduler := service.NewScheduler(repos, kafkaReader, kafkaWriter, conf)
+	wrirerTasks, err := service.NewKafkaBrokerWriter(service.KafkaBrokerWriterConfig{
+		Brokers: conf.Kafka.Brokers,
+		Topic: conf.Kafka.TopicTask,
+	})
+	if err != nil {
+		log.Fatalf("error to create writer tasks broker: %v", err)
+	}
+
+	readerResults, err := service.NewKafkaBrokerReader(service.KafkaBrokerReaderConfig{
+		Brokers: conf.Kafka.Brokers,
+		Topic: conf.Kafka.TopicResult,
+		GroupID: conf.Kafka.GroupID,
+	})
+	if err != nil {
+		log.Fatalf("error to create reader results broker: %v",err)
+	}
+
+	scheduler := service.NewScheduler(repos, readerResults, wrirerTasks, conf)
 
 	wg.Add(2)
+	
+	ctx := context.Background()
 
 	go func ()  {
 		defer wg.Done()
-		scheduler.StartRead(context.Background())
+		scheduler.ProduceTasks(ctx)
 	}()
 
 	go func ()  {
 		defer wg.Done()
-		scheduler.StartWrite(context.Background())
+		scheduler.ComsumeResults(ctx)
 	}()
 
 	wg.Wait()
