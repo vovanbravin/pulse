@@ -46,3 +46,5 @@ node_modules/
 /pulse-worker/coverage.html
 /pulse-scheduler/coverage.out
 /pulse-scheduler/coverage.html
+
+simple_http
